@@ -1,0 +1,5 @@
+# Ignore configuration files with secrets
+public/API/config.php
+
+# Ignore user uploads (optional, but recommended)
+public/UPLOADS/*

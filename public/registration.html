@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Voting System - Registration</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    body {
+      background: linear-gradient(to right, #e0eafc, #cfdef3);
+      padding: 2rem 0;
+    }
+    .registration-container {
+      min-height: 100vh;
+    }
+    .branding-side {
+      background-color: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      border-top-left-radius: 1rem;
+      border-bottom-left-radius: 1rem;
+    }
+    .registration-form-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: white;
+      border-top-right-radius: 1rem;
+      border-bottom-right-radius: 1rem;
+    }
+    @media (max-width: 991.98px) {
+      .branding-side, .registration-form-side {
+        border-radius: 1rem;
+      }
+    }
+    .input-group-text {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row registration-container shadow-lg">
+      <!-- Branding Side -->
+      <div class="col-lg-5 d-none d-lg-flex flex-column align-items-center justify-content-center branding-side text-center p-5">
+        <h1 class="display-5 fw-bold text-primary">Join the Election</h1>
+        <p class="lead mt-3">Register to make your voice heard or to run for a position.</p>
+        <p class="mt-4 text-muted">Fill out the form to get started. It only takes a minute.</p>
+      </div>
+
+      <!-- Registration Form Side -->
+      <div class="col-lg-7 registration-form-side p-4 p-md-5">
+        <div class="w-100">
+          <h2 class="fw-bold mb-4">Register</h2>
+          <form action="/public/API/register.php" method="post" class="row g-3" enctype="multipart/form-data">
+            
+            <div class="col-md-6">
+              <label for="firstNameInput" class="form-label">First name</label>
+              <input name="first_name" type="text" class="form-control" id="firstNameInput" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="lastNameInput" class="form-label">Last name</label>
+              <input name="last_name" type="text" class="form-control" id="lastNameInput" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="matricNumberInput" class="form-label">Matric Number</label>
+              <input name="matric_number" type="text" class="form-control" id="matricNumberInput" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="phoneInput" class="form-label">Phone Number</label>
+              <input name="phone_number" type="text" class="form-control" id="phoneInput" required>
+            </div>
+
+            <div class="col-12">
+              <label for="emailInput" class="form-label">Email</label>
+              <input name="email" type="email" class="form-control" id="emailInput" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="passwordInput" class="form-label">Password</label>
+              <div class="input-group">
+                <input name="password" type="password" class="form-control" id="passwordInput" required>
+                <span class="input-group-text" id="togglePassword">
+                  <i class="bi bi-eye-slash"></i>
+                </span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="confirmPasswordInput" class="form-label">Confirm Password</label>
+              <div class="input-group">
+                <input name="cPassword" type="password" class="form-control" id="confirmPasswordInput" required>
+                <span class="input-group-text" id="toggleConfirmPassword">
+                  <i class="bi bi-eye-slash"></i>
+                </span>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="roleSelect" class="form-label">Register as</label>
+              <select name="role" id="roleSelect" class="form-select" aria-label="Select your role">
+                <option value="1" selected>Voter</option>
+                <option value="2">Candidate</option>
+              </select>
+            </div>
+
+            <div class="col-12" id="position-group" style="display: none;">
+              <label for="positionSelect" class="form-label">Aspired Position</label>
+              <select name="position" id="positionSelect" class="form-select" aria-label="Select your aspired position">
+                <option value="" selected>Select a position...</option>
+                <option value="President">President</option>
+                <option value="Vice-President">Vice-President</option>
+                <option value="General Secretary">General Secretary</option>
+                <option value="Assistant General Secretary">Assistant General Secretary</option>
+                <option value="Social Directory">Social Directory</option>
+                <option value="Welfare Director">Welfare Director</option>
+                <option value="PRO">PRO</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="photoInput" class="form-label">Profile Photo</label>
+              <input class="form-control" type="file" id="photoInput" name="photo" required>
+            </div>
+
+            <div class="col-12 mt-4">
+              <button class="btn btn-primary w-100" type="submit">Register</button>
+            </div>
+
+            <div class="col-12 text-center mt-3">
+              <p class="text-muted small">Have an account already? <a class="text-decoration-none" href="./index.html">Login here.</a></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const roleSelect = document.getElementById('roleSelect');
+      const positionGroup = document.getElementById('position-group');
+
+      roleSelect.addEventListener('change', function() {
+        if (this.value === '2') { // '2' is for Candidate
+          positionGroup.style.display = 'block';
+        } else {
+          positionGroup.style.display = 'none';
+        }
+      });
+
+      const togglePassword = document.querySelector('#togglePassword');
+      const password = document.querySelector('#passwordInput');
+      const toggleConfirmPassword = document.querySelector('#toggleConfirmPassword');
+      const confirmPassword = document.querySelector('#confirmPasswordInput');
+
+      togglePassword.addEventListener('click', function () {
+        // toggle the type attribute
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        // toggle the eye / eye slash icon
+        this.querySelector('i').classList.toggle('bi-eye');
+        this.querySelector('i').classList.toggle('bi-eye-slash');
+      });
+
+      toggleConfirmPassword.addEventListener('click', function () {
+        // toggle the type attribute
+        const type = confirmPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+        confirmPassword.setAttribute('type', type);
+        // toggle the eye / eye slash icon
+        this.querySelector('i').classList.toggle('bi-eye');
+        this.querySelector('i').classList.toggle('bi-eye-slash');
+      });
+
+    });
+  </script>
+</body>
+</html>
