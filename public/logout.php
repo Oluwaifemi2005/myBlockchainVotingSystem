@@ -3,5 +3,5 @@ session_start();
 session_destroy();
 
 
-header("location: /public/index.html");
+header("location: index.html");
 ?>

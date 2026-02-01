@@ -3,7 +3,7 @@ session_start();
 include("API/connect.php");
 
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
-    header('Location: /public/admin_login.html');
+    header('Location: admin_login.html');
     exit();
 }
 
@@ -52,6 +52,9 @@ foreach ($candidates_by_position as $position => &$candidates) {
     }
     );
 }
+
+$server_env = (strpos($_SERVER['HTTP_HOST'], 'localhost') !== false || strpos($_SERVER['HTTP_HOST'], '127.0.0.1') !== false) ? 'Localhost (Offline)' : 'Live Server (Online)';
+$env_badge_class = ($server_env === 'Live Server (Online)') ? 'bg-primary' : 'bg-warning text-dark';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -71,7 +74,10 @@ foreach ($candidates_by_position as $position => &$candidates) {
 <body>
   <header class="topbar py-3 mb-4">
     <div class="container d-flex align-items-center justify-content-between">
-      <h4 class="mb-0">Admin Dashboard</h4>
+      <div class="d-flex align-items-center gap-3">
+        <h4 class="mb-0">Admin Dashboard</h4>
+        <span class="badge <?php echo $env_badge_class; ?>"><?php echo $server_env; ?></span>
+      </div>
       <div>
         <a href="validate_chain.php" class="btn btn-outline-warning btn-sm me-2"><i class="bi bi-shield-check"></i> Validate Chain</a>
         <a href="logout.php" class="btn btn-outline-secondary btn-sm">Logout</a>
@@ -183,7 +189,11 @@ foreach ($candidates_by_position as $position => &$candidates) {
     <?php elseif (!empty($candidates_by_position)): ?>
     <div class="row g-4">
         <?php foreach ($candidates_by_position as $position => $candidates):
-            $winner = $candidates[0]; // The first candidate is the winner due to ORDER BY votes DESC
+            $max_votes = $candidates[0]['votes'];
+            $is_tie = false;
+            if (count($candidates) > 1 && $candidates[0]['votes'] == $candidates[1]['votes'] && $max_votes > 0) {
+                $is_tie = true;
+            }
             $chart_labels = [];
             $chart_data = [];
             foreach ($candidates as $candidate) {
@@ -194,7 +204,11 @@ foreach ($candidates_by_position as $position => &$candidates) {
           <div class="col-12">
             <div class="card shadow-sm">
               <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Results for: <?php echo htmlspecialchars($position); ?></h5>
+                <h5 class="mb-0">Results for: <?php echo htmlspecialchars($position); ?>
+                <?php if ($is_tie): ?>
+                    <span class="badge bg-warning text-dark ms-2">TIE</span>
+                <?php endif; ?>
+                </h5>
               </div>
               <div class="card-body p-4">
                 <div class="row g-4 align-items-center">
@@ -206,13 +220,14 @@ foreach ($candidates_by_position as $position => &$candidates) {
                     <h6 class="text-muted mb-3">Candidate Breakdown</h6>
                     <ul class="list-group">
                       <?php foreach ($candidates as $candidate): ?>
-                        <li class="list-group-item d-flex justify-content-between align-items-center <?php echo ($candidate === $winner) ? 'list-group-item-success' : ''; ?>">
+                        <?php $is_winner = ($candidate['votes'] == $max_votes && $max_votes > 0); ?>
+                        <li class="list-group-item d-flex justify-content-between align-items-center <?php echo $is_winner ? 'list-group-item-success' : ''; ?>">
                           <div class="d-flex align-items-center">
                             <img src="../public/UPLOADS/<?php echo htmlspecialchars($candidate['photo']); ?>" alt="Candidate" class="rounded-circle me-3" width="50" height="50" style="object-fit:cover;">
                             <div>
                               <div class="fw-bold"><?php echo htmlspecialchars($candidate['first_name'] . ' ' . $candidate['last_name']); ?></div>
-                              <?php if ($candidate === $winner): ?>
-                                <span class="badge bg-success small"><i class="bi bi-trophy-fill"></i> Winner</span>
+                              <?php if ($is_winner): ?>
+                                <span class="badge bg-success small"><i class="bi bi-trophy-fill"></i> <?php echo $is_tie ? 'Co-Winner' : 'Winner'; ?></span>
                               <?php endif; ?>
                             </div>
                           </div>

@@ -6,14 +6,14 @@ $username = trim($_POST['username'] ?? '');
 $password = trim($_POST['password'] ?? '');
 
 if (empty($username) || empty($password)) {
-    echo '<script>alert("Username and password are required."); window.location = "/public/admin_login.html";</script>';
+    echo '<script>alert("Username and password are required."); window.location = "../admin_login.html";</script>';
     exit();
 }
 
 $stmt = mysqli_prepare($connect, "SELECT id, username, password, role FROM admins WHERE username = ?");
 if (!$stmt) {
     error_log("Admin login prepare failed: " . mysqli_error($connect));
-    echo '<script>alert("A database error occurred. Please try again later."); window.location = "/public/admin_login.html";</script>';
+    echo '<script>alert("A database error occurred. Please try again later."); window.location = "../admin_login.html";</script>';
     exit();
 }
 
@@ -31,7 +31,7 @@ if ($result && mysqli_num_rows($result) > 0) {
         $_SESSION['admin_username'] = $admin_data['username'];
         $_SESSION['admin_role'] = $admin_data['role']; // Store the role ('admin' or 'superadmin')
 
-        header("Location: /public/admin_dashboard.php");
+        header("Location: ../admin_dashboard.php");
         exit();
     }
 }
@@ -41,7 +41,7 @@ if ($result && mysqli_num_rows($result) > 0) {
 echo '
     <script>
         alert("Invalid credentials. Please try again.");
-        window.location = "/public/admin_login.html";
+        window.location = "../admin_login.html";
     </script>
 ';
 

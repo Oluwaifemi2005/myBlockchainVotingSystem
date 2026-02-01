@@ -37,7 +37,11 @@ if ($stmt) {
             __DIR__ . '/PHPMailer/',
             __DIR__ . '/PHPMailer-master/',
             __DIR__ . '/../PHPMailer/',
-            __DIR__ . '/../PHPMailer-master/'
+            __DIR__ . '/../PHPMailer-master/',
+            __DIR__ . '/phpmailer/',
+            __DIR__ . '/../phpmailer/',
+            __DIR__ . '/PHPMailer-master/PHPMailer-master/',
+            __DIR__ . '/PHPMailer/PHPMailer/'
         ];
 
         foreach ($possible_dirs as $dir) {
@@ -83,10 +87,12 @@ if ($stmt) {
             } catch (Exception $e) {
                 error_log("Message could not be sent. Mailer Error: {$mail->ErrorInfo}");
                 error_log("Resent OTP for user " . $email . ": " . $otp);
+                die("<h3>Email Error:</h3> " . $mail->ErrorInfo . "<br><br>If the error is 'SMTP connect() failed', try changing the port to 465 in the code.");
             }
         } else {
             error_log("PHPMailer not found. Searched paths: " . implode(", ", $possible_dirs));
             error_log("Resent OTP for user " . $email . ": " . $otp);
+            die("<h3>Error: PHPMailer not found.</h3><p>The system could not find the PHPMailer library. Please ensure you have uploaded the 'PHPMailer' (or 'PHPMailer-master') folder into the 'public/API/' directory on your server.</p>");
         }
 
         header("Location: ../verify_otp.php?email=" . urlencode($email) . "&msg=resent");

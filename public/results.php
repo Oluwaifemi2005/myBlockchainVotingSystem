@@ -81,22 +81,29 @@ foreach ($candidates_by_position as $position => &$candidates) {
       </div>
     <?php elseif (!empty($candidates_by_position)): ?>
     <div class="row g-4">
-        <?php foreach ($candidates_by_position as $position => $candidates): ?>
+        <?php foreach ($candidates_by_position as $position => $candidates): 
+            $max_votes = $candidates[0]['votes'];
+            $is_tie = (count($candidates) > 1 && $candidates[0]['votes'] == $candidates[1]['votes'] && $max_votes > 0);
+        ?>
           <div class="col-12">
             <div class="card shadow-sm">
               <div class="card-header bg-light">
-                <h5 class="mb-0"><?php echo htmlspecialchars($position); ?></h5>
+                <h5 class="mb-0"><?php echo htmlspecialchars($position); ?>
+                <?php if ($is_tie): ?> <span class="badge bg-warning text-dark">TIE</span> <?php endif; ?>
+                </h5>
               </div>
               <div class="card-body">
                 <ul class="list-group list-group-flush">
-                  <?php foreach ($candidates as $index => $candidate): ?>
-                    <li class="list-group-item d-flex justify-content-between align-items-center <?php echo ($index === 0 && $candidate['votes'] > 0) ? 'list-group-item-success' : ''; ?>">
+                  <?php foreach ($candidates as $index => $candidate): 
+                      $is_leading = ($candidate['votes'] == $max_votes && $max_votes > 0);
+                  ?>
+                    <li class="list-group-item d-flex justify-content-between align-items-center <?php echo $is_leading ? 'list-group-item-success' : ''; ?>">
                       <div class="d-flex align-items-center">
                         <img src="../public/UPLOADS/<?php echo htmlspecialchars($candidate['photo']); ?>" alt="Candidate" class="rounded-circle me-3" width="60" height="60" style="object-fit:cover;">
                         <div>
                           <h6 class="mb-0"><?php echo htmlspecialchars($candidate['first_name'] . ' ' . $candidate['last_name']); ?></h6>
-                            <?php if ($index === 0 && $candidate['votes'] > 0): ?>
-                              <span class="badge bg-success winner-badge"><i class="bi bi-trophy-fill"></i> LEADING</span>
+                            <?php if ($is_leading): ?>
+                              <span class="badge bg-success winner-badge"><i class="bi bi-trophy-fill"></i> <?php echo $is_tie ? 'TIED FOR LEAD' : 'LEADING'; ?></span>
                             <?php endif; ?>
                         </div>
                       </div>

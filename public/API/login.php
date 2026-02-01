@@ -64,7 +64,11 @@ if ($result && mysqli_num_rows($result) > 0) {
             __DIR__ . '/PHPMailer/',
             __DIR__ . '/PHPMailer-master/',
             __DIR__ . '/../PHPMailer/',
-            __DIR__ . '/../PHPMailer-master/'
+            __DIR__ . '/../PHPMailer-master/',
+            __DIR__ . '/phpmailer/',
+            __DIR__ . '/../phpmailer/',
+            __DIR__ . '/PHPMailer-master/PHPMailer-master/',
+            __DIR__ . '/PHPMailer/PHPMailer/'
         ];
 
         foreach ($possible_dirs as $dir) {

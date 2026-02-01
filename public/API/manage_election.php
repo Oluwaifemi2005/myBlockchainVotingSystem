@@ -63,8 +63,9 @@ try {
             throw new Exception("Invalid registration parameters.");
         }
 
-        $stmt = mysqli_prepare($connect, "UPDATE election_settings SET setting_value = ? WHERE setting_key = ?");
-        mysqli_stmt_bind_param($stmt, "ss", $status, $setting_key);
+        // Use INSERT ... ON DUPLICATE KEY UPDATE to ensure the setting is created if it doesn't exist
+        $stmt = mysqli_prepare($connect, "INSERT INTO election_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+        mysqli_stmt_bind_param($stmt, "sss", $setting_key, $status, $status);
         
         if (mysqli_stmt_execute($stmt)) {
             $response['success'] = true;
@@ -76,13 +77,15 @@ try {
     } else {
         // Handle 'start' and 'stop' actions
         $new_status = ($action === 'start') ? 'running' : 'stopped';
+        $setting_key = 'election_status';
 
-        $stmt = mysqli_prepare($connect, "UPDATE election_settings SET setting_value = ? WHERE setting_key = 'election_status'");
+        // Use INSERT ... ON DUPLICATE KEY UPDATE here as well
+        $stmt = mysqli_prepare($connect, "INSERT INTO election_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
         if (!$stmt) {
             throw new Exception("Database prepare statement failed: " . mysqli_error($connect));
         }
 
-        mysqli_stmt_bind_param($stmt, "s", $new_status);
+        mysqli_stmt_bind_param($stmt, "sss", $setting_key, $new_status, $new_status);
         if (mysqli_stmt_execute($stmt)) {
             $response['success'] = true;
             $response['message'] = "Election has been successfully " . ($new_status === 'running' ? 'started' : 'stopped') . ".";

@@ -54,8 +54,14 @@ try {
         foreach ($winners as $winner) {
             $winner_names[] = htmlspecialchars($winner['first_name'] . ' ' . $winner['last_name']);
         }
+        
+        $position_display = htmlspecialchars($position);
+        if (count($winners) > 1) {
+            $position_display .= " <span style='color:red; font-weight:bold;'>(TIE)</span>";
+        }
+
         $email_body .= "<tr>";
-        $email_body .= "<td><strong>" . htmlspecialchars($position) . "</strong></td>";
+        $email_body .= "<td><strong>" . $position_display . "</strong></td>";
         $email_body .= "<td>" . implode('<br>', $winner_names) . "</td>";
         $email_body .= "<td>" . htmlspecialchars($winners[0]['votes']) . "</td>";
         $email_body .= "</tr>";
@@ -83,7 +89,11 @@ try {
         __DIR__ . '/PHPMailer/',
         __DIR__ . '/PHPMailer-master/',
         __DIR__ . '/../PHPMailer/',
-        __DIR__ . '/../PHPMailer-master/'
+        __DIR__ . '/../PHPMailer-master/',
+        __DIR__ . '/phpmailer/',
+        __DIR__ . '/../phpmailer/',
+        __DIR__ . '/PHPMailer-master/PHPMailer-master/',
+        __DIR__ . '/PHPMailer/PHPMailer/'
     ];
 
     foreach ($possible_dirs as $dir) {

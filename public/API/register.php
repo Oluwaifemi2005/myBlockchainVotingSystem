@@ -31,7 +31,7 @@ if ($reg_stmt) {
         echo '
             <script>
                 alert("' . $roleName . ' registration is currently CLOSED by the admin.");
-                window.location = "/public/registration.html";
+                window.location = "../registration.html";
             </script>
         ';
         exit();
@@ -42,7 +42,7 @@ if ($password !== $cPassword) {
    echo '
       <script>
          alert("Password does not match!");
-         window.location = "/public/registration.html";
+         window.location = "../registration.html";
       </script>
    ';
    exit();
@@ -64,7 +64,7 @@ if (mysqli_num_rows($result) > 0) {
     echo '
         <script>
             alert("This Matriculation Number is already registered. Please use a different one or log in.");
-            window.location = "/public/registration.html";
+            window.location = "../registration.html";
         </script>
     ';
     mysqli_stmt_close($check_stmt);
@@ -95,13 +95,13 @@ if (move_uploaded_file($tmp_name, "../UPLOADS/$photo")) {
         echo '
             <script>
                 alert("An error occurred during registration. Please check the details and try again.");
-                window.location = "/public/registration.html";
+                window.location = "../registration.html";
             </script>
         ';
     }
     mysqli_stmt_close($insert_stmt);
 } else {
-    echo '<script>alert("Failed to upload photo."); window.location = "/public/registration.html";</script>';
+    echo '<script>alert("Failed to upload photo."); window.location = "../registration.html";</script>';
 }
 
 mysqli_close($connect);

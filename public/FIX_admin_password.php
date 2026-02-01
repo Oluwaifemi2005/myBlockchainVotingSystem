@@ -16,23 +16,32 @@ if (!$hashed_password) {
     die("<h2>Error:</h2> <p>Could not hash the password. Please check your PHP installation.</p>");
 }
 
-$stmt = mysqli_prepare($connect, "UPDATE admins SET password = ? WHERE username = ?");
+// Check if the user exists first
+$check_stmt = mysqli_prepare($connect, "SELECT id FROM admins WHERE username = ?");
+mysqli_stmt_bind_param($check_stmt, "s", $admin_username);
+mysqli_stmt_execute($check_stmt);
+mysqli_stmt_store_result($check_stmt);
+$user_exists = mysqli_stmt_num_rows($check_stmt) > 0;
+mysqli_stmt_close($check_stmt);
 
-if ($stmt) {
+if ($user_exists) {
+    // Update existing user
+    $stmt = mysqli_prepare($connect, "UPDATE admins SET password = ? WHERE username = ?");
     mysqli_stmt_bind_param($stmt, "ss", $hashed_password, $admin_username);
-    mysqli_stmt_execute($stmt);
+} else {
+    // Create new user
+    $stmt = mysqli_prepare($connect, "INSERT INTO admins (username, password, role) VALUES (?, ?, 'superadmin')");
+    mysqli_stmt_bind_param($stmt, "ss", $admin_username, $hashed_password);
+}
 
-    if (mysqli_stmt_affected_rows($stmt) > 0) {
+if ($stmt && mysqli_stmt_execute($stmt)) {
         echo "<h2>Success!</h2>";
-        echo "<p>The password for user '<strong>" . htmlspecialchars($admin_username) . "</strong>' has been reset.</p>";
+        echo "<p>The account for '<strong>" . htmlspecialchars($admin_username) . "</strong>' has been " . ($user_exists ? "updated" : "created") . ".</p>";
         echo "<p>You can now log in with the password: <strong>" . htmlspecialchars($new_password) . "</strong></p>";
         echo "<p style='color:red;'><strong>IMPORTANT:</strong> For security, please delete this file (<code>FIX_admin_password.php</code>) now.</p>";
-    } else {
-        echo "<h2>Warning:</h2> <p>The user '<strong>" . htmlspecialchars($admin_username) . "</strong>' was not found in the database. The password was not reset. Please ensure the user exists in the 'admins' table.</p>";
-    }
     mysqli_stmt_close($stmt);
 } else {
-    echo "<h2>Database Error:</h2> <p>Could not prepare the SQL statement. Error: " . mysqli_error($connect) . "</p>";
+    echo "<h2>Error:</h2> <p>Database operation failed: " . mysqli_error($connect) . "</p>";
 }
 
 mysqli_close($connect);

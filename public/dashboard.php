@@ -3,7 +3,7 @@ session_start();
 include("API/connect.php");
 
 if (!isset($_SESSION['userdata'])) {
-    header('location: ../public/login.html');
+    header('location: index.html');
     exit();
 }
 
