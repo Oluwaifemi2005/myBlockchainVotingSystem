@@ -49,21 +49,26 @@ if ($password !== $cPassword) {
  }
 
 // --- Check for existing Matric Number ---
-$check_stmt = mysqli_prepare($connect, "SELECT ID FROM user WHERE matric_number = ?");
+$check_stmt = mysqli_prepare($connect, "SELECT matric_number, email FROM user WHERE matric_number = ? OR email = ?");
 if (!$check_stmt) {
     error_log("Prepare failed: (" . mysqli_errno($connect) . ") " . mysqli_error($connect));
     die("Database error. Please try again later.");
 }
 
-mysqli_stmt_bind_param($check_stmt, "s", $matricNo);
+mysqli_stmt_bind_param($check_stmt, "ss", $matricNo, $email);
 mysqli_stmt_execute($check_stmt);
 $result = mysqli_stmt_get_result($check_stmt);
 
 if (mysqli_num_rows($result) > 0) {
-    // Matric number already exists
+    $existing = mysqli_fetch_assoc($result);
+    if ($existing['matric_number'] === $matricNo) {
+        $errorMsg = "This Matriculation Number is already registered.";
+    } else {
+        $errorMsg = "This Email Address is already registered.";
+    }
     echo '
         <script>
-            alert("This Matriculation Number is already registered. Please use a different one or log in.");
+            alert("' . $errorMsg . ' Please use a different one or log in.");
             window.location = "../registration.html";
         </script>
     ';

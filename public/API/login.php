@@ -58,27 +58,25 @@ if ($result && mysqli_num_rows($result) > 0) {
         // --- Send OTP via Email (Using PHPMailer) ---
         // NOTE: You must download PHPMailer and place it in public/API/PHPMailer/
         
-        $mail = null;
-        // Try to locate PHPMailer using absolute paths to avoid "path not found" errors
-        $possible_dirs = [
-            __DIR__ . '/PHPMailer/',
-            __DIR__ . '/PHPMailer-master/',
-            __DIR__ . '/../PHPMailer/',
-            __DIR__ . '/../PHPMailer-master/',
-            __DIR__ . '/phpmailer/',
-            __DIR__ . '/../phpmailer/',
-            __DIR__ . '/PHPMailer-master/PHPMailer-master/',
-            __DIR__ . '/PHPMailer/PHPMailer/'
-        ];
+        // Standardized PHPMailer loading.
+        // It's best to rename the 'PHPMailer-master' folder to 'PHPMailer'.
+        $phpmailer_dir_simple = __DIR__ . '/PHPMailer/';
+        $phpmailer_dir_master = __DIR__ . '/PHPMailer-master/';
+        $phpmailer_dir = '';
 
-        foreach ($possible_dirs as $dir) {
-            if (file_exists($dir . 'src/PHPMailer.php')) {
-                require_once $dir . 'src/Exception.php';
-                require_once $dir . 'src/PHPMailer.php';
-                require_once $dir . 'src/SMTP.php';
-                $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-                break;
-            }
+        if (file_exists($phpmailer_dir_simple . 'src/PHPMailer.php')) {
+            $phpmailer_dir = $phpmailer_dir_simple;
+        } elseif (file_exists($phpmailer_dir_master . 'src/PHPMailer.php')) {
+            $phpmailer_dir = $phpmailer_dir_master;
+        }
+
+        if ($phpmailer_dir !== '') {
+            require_once $phpmailer_dir . 'src/Exception.php';
+            require_once $phpmailer_dir . 'src/PHPMailer.php';
+            require_once $phpmailer_dir . 'src/SMTP.php';
+            $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+        } else {
+            $mail = null;
         }
 
         if ($mail) {
@@ -112,13 +110,19 @@ if ($result && mysqli_num_rows($result) > 0) {
                 
                 $mail->send();
             } catch (Exception $e) {
-                error_log("Message could not be sent. Mailer Error: {$mail->ErrorInfo}");
-                error_log("OTP for user " . $email . ": " . $otp); // Fallback log
+                error_log("Message could not be sent. Mailer Error: {$mail->ErrorInfo}"); // Log the detailed error
+                // Even if email fails, we can log the OTP for debugging on localhost
+                error_log("OTP for user " . $email . ": " . $otp); 
             }
         } else {
-            // PHPMailer not found, fallback to logs
-            error_log("PHPMailer not found in API directory. Searched paths: " . implode(", ", $possible_dirs));
-            error_log("OTP for user " . $email . ": " . $otp); // Log OTP for testing purposes
+            // PHPMailer not found, alert the user and log the error.
+            $error_message = "System Error: Email service is not configured correctly (PHPMailer not found).";
+            error_log($error_message . " Searched in " . $phpmailer_dir_simple . " and " . $phpmailer_dir_master);
+            echo '<script>
+                alert("' . $error_message . ' Please contact the administrator.");
+                window.location = "../";
+            </script>';
+            exit();
         }
 
         // Redirect to OTP verification page
